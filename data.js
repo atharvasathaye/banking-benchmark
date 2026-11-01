@@ -13,7 +13,7 @@ const BANKS = [
     short: 'BofA',
     color: '#e74c3c',
     cfpbEntity: 'BANK OF AMERICA, NATIONAL ASSOCIATION',
-    complaints: 100026,
+    complaints: 102147,
     deposits_billions: 1900,
     app: {
       ios_rating: 4.9,
@@ -32,7 +32,7 @@ const BANKS = [
     short: 'Chase',
     color: '#f39c12',
     cfpbEntity: 'JPMORGAN CHASE & CO.',
-    complaints: 111052,
+    complaints: 113480,
     deposits_billions: 2400,
     app: {
       ios_rating: 4.7,
@@ -50,7 +50,7 @@ const BANKS = [
     short: 'Wells Fargo',
     color: '#e67e22',
     cfpbEntity: 'WELLS FARGO & COMPANY',
-    complaints: 99885,
+    complaints: 101779,
     deposits_billions: 1340,
     app: {
       ios_rating: 4.9,
@@ -68,7 +68,7 @@ const BANKS = [
     short: 'Truist',
     color: '#5dade2',
     cfpbEntity: 'TRUIST FINANCIAL CORPORATION',
-    complaints: 24938,
+    complaints: 25447,
     deposits_billions: 403,
     app: {
       ios_rating: 4.7,
@@ -86,7 +86,7 @@ const BANKS = [
     short: 'PNC',
     color: '#8e44ad',
     cfpbEntity: 'PNC Bank N.A.',
-    complaints: 19821,
+    complaints: 20152,
     deposits_billions: 420,
     app: {
       ios_rating: 4.9,
@@ -104,7 +104,7 @@ const BANKS = [
     short: 'Fifth Third',
     color: '#27ae60',
     cfpbEntity: 'FIFTH THIRD FINANCIAL CORPORATION',
-    complaints: 9596,
+    complaints: 10021,
     deposits_billions: 167,
     app: {
       ios_rating: 4.8,
