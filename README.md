@@ -16,18 +16,20 @@ The primary objective is opportunity sizing and roadmap sequencing. The complain
 
 ## Data Sources
 
-**CFPB Complaint Data** (retrieved August 3, 2026 via public API):
+**CFPB Complaint Data** (complaints received since January 1, 2020, the period Truist has existed as a merged bank; pulled December 2, 2026 via public API and refreshed monthly by a GitHub Actions workflow):
 
-| Institution | Complaints | Per $100B deposits |
+| Institution | Complaints since 2020 | Per $100B deposits |
 |---|---:|---:|
-| Bank of America | 183,526 | 9.7 |
-| JPMorgan Chase | 172,327 | 7.2 |
-| Wells Fargo | 172,130 | 12.8 |
-| Truist | 23,978 | 5.9 |
-| PNC Bank | 31,937 | 7.6 |
-| Fifth Third | 14,949 | 8.9 |
+| Bank of America | 105,207 | 5,537.2 |
+| JPMorgan Chase | 115,858 | 4,827.4 |
+| Wells Fargo | 103,689 | 7,738.0 |
+| Truist | 25,931 | 6,434.5 |
+| PNC Bank | 20,526 | 4,887.1 |
+| Fifth Third | 10,458 | 6,262.3 |
 
-- **Endpoint**: `GET /data-research/consumer-complaints/search/api/v1/?company=<entity>&size=0`
+Total: 381,669 complaints. Truist's normalized rate is the second highest of the six, behind Wells Fargo. The table is a snapshot; the live page reads the current counts from `data.js`.
+
+- **Endpoint**: `GET /data-research/consumer-complaints/search/api/v1/?company=<entity>&size=0&date_received_min=2020-01-01`
 - **Normalization**: FDIC Summary of Deposits (Q1 2026). Formula: `complaints / deposits_billions * 100`.
 
 **App Store Data**: iOS and Google Play rating distributions cross-validated against J.D. Power Mobile Banking App Satisfaction studies.

@@ -1,10 +1,15 @@
 /*
- * Real complaint counts from CFPB API, pulled August 3, 2026.
- * Endpoint: /data-research/consumer-complaints/search/api/v1/?company=<name>&size=0
+ * Real complaint counts from CFPB API: complaints received since 2020-01-01
+ * (Truist's life as a merged entity), pulled 2026-12-02. Refreshed monthly by
+ * .github/workflows, which runs scripts/fetch-cfpb.js --write.
+ * Endpoint: /data-research/consumer-complaints/search/api/v1/?company=<name>&size=0&date_received_min=2020-01-01
  *
  * App store data is observational (iOS + Play store pages, same date).
  * Deposit figures from FDIC Summary of Deposits, Q1 2026.
  */
+
+const CFPB_WINDOW_START = '2020-01-01';
+const CFPB_AS_OF = '2026-12-02';
 
 const BANKS = [
   {

@@ -241,7 +241,35 @@ function initHeroCounters() {
   if (statsEl) observer.observe(statsEl);
 }
 
+// Keeps the page text in step with data.js after each monthly refresh.
+function renderDataText() {
+  const setText = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
+  const total = BANKS.reduce((sum, b) => sum + b.complaints, 0);
+  setText('hero-complaint-total', total.toLocaleString());
+
+  const asOf = new Date(CFPB_AS_OF + 'T00:00:00Z');
+  setText('cfpb-as-of', asOf.toLocaleDateString('en-US', {
+    year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC'
+  }));
+
+  const truist = BANKS.find(b => b.id === 'truist');
+  if (!truist) return;
+  setText('truist-complaint-count', truist.complaints.toLocaleString());
+  setText('truist-rate', `${truist.complaints_normalized.toLocaleString()} per $100B`);
+
+  const rank = [...BANKS]
+    .sort((a, b) => b.complaints_normalized - a.complaints_normalized)
+    .findIndex(b => b.id === 'truist') + 1;
+  const words = ['the highest', 'the second highest', 'the third highest',
+                 'the fourth highest', 'the fifth highest', 'the lowest'];
+  setText('truist-rank', words[rank - 1] || `number ${rank}`);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  renderDataText();
   renderComplaintCards();
   renderBarChart('chart-raw', BANKS, 'complaints', b => b.complaints.toLocaleString());
   renderBarChart('chart-normalized', BANKS, 'complaints_normalized', b => b.complaints_normalized);

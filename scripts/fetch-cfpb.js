@@ -133,6 +133,7 @@ async function run() {
   // Update the date comment in the file header
   const today = new Date().toISOString().split('T')[0];
   source = source.replace(/pulled \d{4}-\d{2}-\d{2}/, `pulled ${today}`);
+  source = source.replace(/CFPB_AS_OF = '\d{4}-\d{2}-\d{2}'/, `CFPB_AS_OF = '${today}'`);
 
   writeFileSync(DATA_FILE, source, 'utf8');
   console.log(`Patched ${updated}/${BANKS.length} complaint counts in data.js.`);

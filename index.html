@@ -36,7 +36,7 @@
   <div class="container">
     <div class="hero-label">Product Analysis / August 2026</div>
     <h1 class="hero-title">Truist Digital Banking<br /><span class="gradient-text">Competitive Benchmark</span></h1>
-    <p class="hero-sub">Analysis of <strong>598,847 CFPB complaints</strong> and <strong>2M+ app store ratings</strong> across six U.S. banks, normalized by deposit base and organized into a scored product roadmap.</p>
+    <p class="hero-sub">Analysis of <strong><span id="hero-complaint-total">381,669</span> CFPB complaints filed since 2020</strong> and <strong>2M+ app store ratings</strong> across six U.S. banks, normalized by deposit base and organized into a scored product roadmap.</p>
     <div class="hero-stats">
       <div class="hero-stat" id="stat-complaints">
         <div class="hero-stat-num">0</div>
@@ -63,7 +63,7 @@
     <div class="section-header">
       <div class="section-tag">Data Source 1 / CFPB Public API</div>
       <h2 class="section-title">Consumer Complaint Benchmark</h2>
-      <p class="section-sub">All-time complaint volumes pulled from the CFPB API (indexed August 3, 2026). Normalized per $100B in deposits to remove institution size as a confound.</p>
+      <p class="section-sub">Complaints received since January 2020, the period Truist has existed as a merged bank, pulled from the CFPB API and refreshed monthly (latest pull <span id="cfpb-as-of">December 2, 2026</span>). Normalized per $100B in deposits to remove institution size as a confound.</p>
     </div>
 
     <div class="cards-grid" id="complaint-cards"></div>
@@ -72,7 +72,7 @@
       <div class="chart-box">
         <div class="chart-header">
           <h3 class="chart-title">Raw Complaint Volume</h3>
-          <p class="chart-desc">Total CFPB complaints filed per institution, all-time</p>
+          <p class="chart-desc">Total CFPB complaints per institution, received since January 2020</p>
         </div>
         <div class="bar-chart" id="chart-raw"></div>
       </div>
@@ -88,7 +88,7 @@
     <div class="chart-box mt-32">
       <div class="chart-header">
         <h3 class="chart-title">Truist Complaint Breakdown by Product</h3>
-        <p class="chart-desc">Distribution of Truist's 23,978 complaints by product category</p>
+        <p class="chart-desc">Distribution of Truist's <span id="truist-complaint-count">25,931</span> complaints by product category</p>
       </div>
       <div class="donut-layout">
         <canvas id="donut-chart" width="280" height="280"></canvas>
@@ -98,7 +98,7 @@
 
     <div class="insight-box">
       <div class="insight-body">
-        <strong>Finding:</strong> Truist's normalized complaint rate (<span class="highlight">5.9 per $100B</span>) sits in the middle of the peer set, but its checking/savings share at <span class="highlight">38%</span> is the highest across all six banks. That concentration points to core digital experience friction, not isolated product issues.
+        <strong>Finding:</strong> Truist's normalized complaint rate (<span class="highlight" id="truist-rate">6,434.5 per $100B</span>) is <span id="truist-rank">the second highest</span> of the six banks, and its checking/savings share at <span class="highlight">38%</span> is the highest across all six banks. That concentration points to core digital experience friction, not isolated product issues.
       </div>
     </div>
   </div>
@@ -293,7 +293,7 @@
         <span>Truist Digital Banking Benchmark</span>
       </div>
       <div class="footer-meta">
-        Data: August 3, 2026 &nbsp;&middot;&nbsp;
+        App ratings: August 3, 2026 &nbsp;&middot;&nbsp; Complaints: refreshed monthly &nbsp;&middot;&nbsp;
         <a href="https://www.consumerfinance.gov/data-research/consumer-complaints/" target="_blank" rel="noopener">CFPB</a> &nbsp;&middot;&nbsp;
         <a href="https://github.com/atharvasathaye/banking-benchmark" target="_blank" rel="noopener">GitHub</a>
       </div>
