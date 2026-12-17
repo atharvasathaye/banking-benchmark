@@ -32,7 +32,8 @@ function drawDonut(canvasId, segments) {
   ctx.font = 'bold 22px Inter, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('23,978', cx, cy - 10);
+  const truist = BANKS.find(b => b.id === 'truist');
+  ctx.fillText(truist ? truist.complaints.toLocaleString() : '', cx, cy - 10);
   ctx.fillStyle = '#8b90a7';
   ctx.font = '11px Inter, sans-serif';
   ctx.fillText('complaints', cx, cy + 12);
