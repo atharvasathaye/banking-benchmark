@@ -3,7 +3,7 @@ name: Monthly CFPB data refresh
 on:
   schedule:
     # 07:00 UTC on the 1st of every month
-    # Staggered from the supply chain repo (5th) so they don't compete for runner time
+    # Runs on the 1st; the supply chain repo refreshes on the 16th
     - cron: "0 7 1 * *"
   workflow_dispatch:  # manual trigger from GitHub UI
 

@@ -1,22 +1,21 @@
 # Banking Benchmark
 
-Competitive analysis of Truist's digital banking product against Bank of America, JPMorgan Chase, Wells Fargo, PNC, and Fifth Third. Uses two public data sources: the CFPB consumer complaint database and mobile app store ratings.
+How Truist's digital banking compares with Bank of America, JPMorgan Chase, Wells Fargo, PNC and Fifth Third on consumer complaints and app ratings, and which product fixes to sequence first.
 
-**Live Demo:** https://atharvasathaye.github.io/banking-benchmark
+**Live page:** https://atharvasathaye.github.io/banking-benchmark
 
-## Overview
+<!-- Visuals to add:
+     1. docs/hero.png       - top of the live page with the complaint-rate chart
+     2. docs/rice_matrix.png - RICE matrix and backlog table
+-->
 
-A single-page analytical dashboard addressing three key objectives:
+## Business problem
 
-1. Comparing Truist's complaint rate to peer institutions while controlling for deposit size.
-2. Categorizing mobile app feedback and sentiment across competitors.
-3. Establishing a prioritized product roadmap using a RICE-scored backlog.
+Raw complaint counts make the biggest banks look worst. A product team needs complaints in proportion to bank size, plus a ranked list of fixes it can defend.
 
-The primary objective is opportunity sizing and roadmap sequencing. The complaint and review data serve as quantitative inputs into the RICE framework.
+## Key findings
 
-## Data Sources
-
-**CFPB Complaint Data** (complaints received since January 1, 2020, the period Truist has existed as a merged bank; pulled December 2, 2026 via public API and refreshed monthly by a GitHub Actions workflow):
+CFPB complaints received since January 1, 2020 (when Truist began operating as a merged bank), pulled December 2, 2026 and refreshed monthly:
 
 | Institution | Complaints since 2020 | Per $100B deposits |
 |---|---:|---:|
@@ -27,26 +26,33 @@ The primary objective is opportunity sizing and roadmap sequencing. The complain
 | PNC Bank | 20,526 | 4,887.1 |
 | Fifth Third | 10,458 | 6,262.3 |
 
-Total: 381,669 complaints. Truist's normalized rate is the second highest of the six, behind Wells Fargo. The table is a snapshot; the live page reads the current counts from `data.js`.
+- 381,669 complaints in total. Once you divide by deposits, Truist has the second-highest rate of the six, behind Wells Fargo.
+- Chase has the most complaints in absolute terms but the lowest rate per deposit dollar.
+- The backlog ranks fixes by RICE (reach x impact x confidence / effort), using complaint and review volumes as the reach and impact inputs.
 
-- **Endpoint**: `GET /data-research/consumer-complaints/search/api/v1/?company=<entity>&size=0&date_received_min=2020-01-01`
-- **Normalization**: FDIC Summary of Deposits (Q1 2026). Formula: `complaints / deposits_billions * 100`.
+The table is a snapshot. The live page reads current counts from `data.js`.
 
-**App Store Data**: iOS and Google Play rating distributions cross-validated against J.D. Power Mobile Banking App Satisfaction studies.
+## Data
 
-## Architecture
+- **CFPB complaints:** public API, `GET /data-research/consumer-complaints/search/api/v1/?company=<entity>&size=0&date_received_min=2020-01-01`. A GitHub Actions workflow re-pulls counts on the 1st of each month.
+- **Deposits:** FDIC Summary of Deposits, Q1 2026. Rate = complaints / deposits in billions x 100.
+- **App ratings:** iOS and Google Play ratings and review counts entered from the store listings. J.D. Power awards are noted where a bank won one.
 
-No external build pipeline. Three JavaScript modules loaded sequentially:
+See [METHODOLOGY.md](METHODOLOGY.md) for definitions and limits.
+
+## Architecture and stack
+
+Plain HTML, CSS and JavaScript with no build step and no charting library. Charts are drawn on HTML5 Canvas.
 
 ```
-data.js     Raw datasets and derived metrics.
-charts.js   Canvas chart rendering routines (donut, bar) and DOM builders.
-app.js      DOM state management and IntersectionObserver animations.
+data.js              datasets, derived rates and RICE scores
+charts.js            canvas charts (donut, bar) and DOM builders
+app.js               page state and scroll animations
+scripts/fetch-cfpb.js  pulls current complaint counts from the CFPB API (Node, no dependencies)
+.github/workflows/refresh-data.yml  monthly refresh
 ```
 
-All chart visualization is implemented using native HTML5 Canvas and DOM manipulation without third-party charting library dependencies.
-
-RICE scores are evaluated dynamically at client load time in `data.js`:
+RICE scores are computed when the page loads:
 
 ```js
 OPPORTUNITIES.forEach(o => {
@@ -54,70 +60,24 @@ OPPORTUNITIES.forEach(o => {
 });
 ```
 
-Arrays are sorted in descending order prior to rendering to keep the matrix and backlog synchronized.
-
-## Local Execution
+## Run it locally
 
 ```bash
 git clone https://github.com/atharvasathaye/banking-benchmark
 cd banking-benchmark
-npx serve .
+npx serve .                         # open http://localhost:3000
+node scripts/fetch-cfpb.js          # dry run against the CFPB API
+node scripts/fetch-cfpb.js --write  # update complaint counts in data.js
 ```
 
-Access the local server at `http://localhost:3000`.
+## Limits
 
-## Repository Structure
+- App review themes come from keyword counts on visible reviews, not a full scrape.
+- RICE reach uses active-user ratios and is meant for order-of-magnitude ranking.
+- Complaint counts start in 2020 so Truist is compared over the same period as its peers.
 
-```
-banking-benchmark/
-├── index.html          Main application markup and layout structure
-├── style.css           Design system tokens, component styles, and media queries
-├── data.js             CFPB data, app store metrics, and RICE scoring engine
-├── charts.js           Canvas chart renderers and element generators
-├── app.js              Application initialization and DOM bindings
-├── scripts/
-│   └── fetch-cfpb.js   Node.js script to update CFPB metrics directly from API
-├── package.json        Project metadata
-├── METHODOLOGY.md      Scoring framework, data definitions, and constraints
-├── .gitignore
-├── LICENSE
-└── README.md
-```
+## Next steps
 
-## Data Maintenance
-
-To refresh CFPB complaint metrics:
-
-```bash
-# Dry run to verify API response
-node scripts/fetch-cfpb.js
-
-# Update data.js with active API metrics
-node scripts/fetch-cfpb.js --write
-```
-
-The updater utilizes the standard Node.js `https` package without third-party dependencies. It updates complaint totals in `data.js` while maintaining manual deposit and app rating parameters.
-
-Target CFPB entity identifiers:
-- `TRUIST FINANCIAL CORPORATION`
-- `BANK OF AMERICA, NATIONAL ASSOCIATION`
-- `JPMORGAN CHASE & CO.`
-- `WELLS FARGO & COMPANY`
-- `PNC Bank N.A.`
-- `FIFTH THIRD FINANCIAL CORPORATION`
-
-## Technical Limitations
-
-- App store sentiment clusters rely on keyword frequency sampling across visible reviews.
-- RICE reach estimations use total active user ratios and provide order-of-magnitude comparisons.
-- Complaint totals reflect post-2020 data to account for the BB&T and SunTrust merger timeline.
-
-## Future Engineering Roadmap
-
-- Implement historical date filtering (2022 onward) to refine post-merger comparisons.
-- Automate weekly data ingestion workflows via GitHub Actions.
-- Expand Play Store scraper pipeline for real-time rating tracking.
-- Quarterly breakdown of complaint volume for trend trajectory analysis.
-
-## Author
-Atharva Sathaye
+- Date filter (2022 onward) for a cleaner post-merger comparison.
+- Quarterly complaint trend per bank.
+- Scheduled Play Store pull for ratings instead of manual entry.
