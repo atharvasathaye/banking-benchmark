@@ -1,18 +1,21 @@
 # Methodology
 
-Documentation of quantitative formulas, data collection methods, and scoring assumptions.
+How each number on the page is produced, and where it can mislead.
 
-## CFPB Complaint Metrics
+## Complaint counts
 
-**Source:** Consumer Financial Protection Bureau Public API  
-**Endpoint:** `GET https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/`  
-**Parameters:** `company=<entity name>`, `size=0`, `no_aggs=true`
+Counts come from the CFPB consumer complaint API:
 
-The `hits.total.value` field returns total matching complaints. Setting `size=0` retrieves only the count without paginating individual records.
+```
+GET https://www.consumerfinance.gov/data-research/consumer-complaints/search/api/v1/
+    ?company=<entity name>&size=0&no_aggs=true&date_received_min=2020-01-01
+```
 
-**Date Filtering:** Metrics utilize a `date_received_min` parameter set to `2020-01-01`. Truist Financial Corporation was established following the BB&T and SunTrust merger in December 2019. Utilizing unconstrained historical counts would compare approximately 4 years of Truist data against 14 years of legacy institution data.
+With `size=0` the API returns only `hits.total.value`, the number of matching complaints, so there is nothing to page through.
 
-**Entity Matching:** The CFPB API requires exact string matching for company names:
+The window starts on January 1, 2020. Truist formed from the BB&T and SunTrust merger in December 2019, so an all-time count would set a few years of Truist against well over a decade of history for the other banks.
+
+The `company` parameter needs the exact entity name CFPB uses. A near miss returns zero rather than an error, which is why the refresh script and `data.js` share one list and a test checks they match:
 
 ```
 BANK OF AMERICA, NATIONAL ASSOCIATION
@@ -23,69 +26,38 @@ PNC Bank N.A.
 FIFTH THIRD FINANCIAL CORPORATION
 ```
 
-Partial matches return zero results. Entity names must be validated against the CFPB directory before updating configuration files.
+`node scripts/fetch-cfpb.js --write` updates the counts and the as-of date in `data.js`. The monthly workflow runs it, then `npm test`, then commits. Deposits and app-store figures are not touched by the script.
 
-**Ingestion:** Execute `node scripts/fetch-cfpb.js --write` to update complaint metrics in `data.js`. The script updates complaint values and updates header timestamps. Deposit and app store data are maintained manually.
+## Complaints per $100B of deposits
 
-## Deposit Normalization
+`complaints / deposits_billions * 100`
 
-**Formula:** `(complaints / deposits_billions) * 100` = Complaints per $100 billion in deposits.
+Deposits come from the FDIC Summary of Deposits; the period used is noted at the top of `data.js`. Deposits are reported the same way for every bank, which account counts are not.
 
-**Source:** FDIC Summary of Deposits annual survey (2025 reporting period).
+## Truist complaints by product
 
-Deposit totals are used instead of account counts due to standard FDIC reporting requirements across financial institutions. Account definitions vary across quarterly SEC filings.
+`TRUIST_CATEGORIES` in `data.js` splits Truist's complaints across CFPB product tags: checking or savings, mortgage, credit card or prepaid card, student loan, vehicle loan or lease, debt collection, and other. These shares were pulled once from CFPB product filters and are not refreshed by the monthly job.
 
-## Truist Product Category Distribution
+## App store figures
 
-The `TRUIST_CATEGORIES` object in `data.js` categorizes complaints across standard CFPB classification tags:
+Ratings, review counts and the 1-to-5-star split are copied from each bank's App Store and Google Play listings. App Store review totals reset with new app versions, so the star split is the better comparison across banks. J.D. Power awards are noted where a bank won one in the 2025 or 2026 mobile banking studies.
 
-- Checking or savings account
-- Mortgage
-- Credit card or prepaid card
-- Student loan
-- Vehicle loan or lease
-- Debt collection
-- Other financial service
+## RICE scoring
 
-Percentages are calculated by querying `company=TRUIST FINANCIAL CORPORATION` filtered by each product classification.
+`RICE = reach × impact × (confidence / 100) / effort`
 
-## App Store Metrics
-
-**iOS:** Rating distributions and review counts retrieved from Apple App Store product pages.
-
-**Google Play:** Rating distributions retrieved from Google Play Store listings.
-
-App Store review totals reset on application version updates. Rating percentage distributions (1-star through 5-star ratios) provide a normalized benchmark across release cycles.
-
-**J.D. Power Benchmarks:** Industry context derived from 2025 and 2026 J.D. Power U.S. Mobile Banking App Satisfaction studies.
-
-## RICE Scoring Model
-
-$$\text{RICE Score} = \frac{\text{Reach} \times \text{Impact} \times \text{Confidence}}{\text{Effort}}$$
-
-| Field | Definition |
+| Input | Meaning |
 |---|---|
-| Reach | Estimated annual Truist customers impacted (users/year) |
-| Impact | Problem severity score (1-5 scale), weighted by customer retention risk |
-| Confidence | Qualitative data confidence percentage (%) based on evidence quality |
-| Effort | Implementation cost estimate measured in engineer-quarters |
+| Reach | Truist customers a year likely to hit the problem, estimated by applying complaint and review shares to about 7 million active mobile users (Truist 10-K) |
+| Impact | 1 to 5: 5 for issues tied to customers leaving, 3 to 4 for high-friction problems, 1 to 2 for minor usability issues |
+| Confidence | How far the evidence can be trusted, marked down because complaints and reviews are self-selected |
+| Effort | Rough engineer-quarters, from comparable builds |
 
-**Reach Calculations:** Calculated by mapping complaint and review category proportions to Truist's active mobile user base (~7 million active users based on SEC Form 10-K filings).
+Scores are computed in `data.js` when the page loads and sort the opportunity matrix and roadmap. The P0 to P2 labels are set by hand and do not always follow the RICE order.
 
-**Impact Scoring:** Evaluated based on churn indicators (score 5), high-friction operational issues (scores 3-4), or low-friction usability issues (scores 1-2).
+## Limits
 
-**Confidence Adjustments:** Discounts applied to account for selection bias in voluntary feedback channels (CFPB filings and app store reviews).
-
-**Effort Estimation:** Order-of-magnitude engineering effort based on comparable enterprise implementations.
-
-RICE scores are evaluated dynamically in `data.js` to rank items in the opportunity matrix and roadmap.
-
-## Methodology Constraints
-
-1. **Selection Bias:** CFPB complaints represent a self-selected subset of overall customer friction. Metrics indicate relative severity rather than total operational volume.
-2. **Review Distribution Skew:** App store reviews skew toward polarized sentiment. 5-star ratings frequently reflect in-app prompt timing.
-3. **Geographic Distribution:** Truist's branch footprint is concentrated in the Southeastern United States, which may introduce regional variance compared to national institutions.
-4. **Portfolio Complexity:** Deposit normalization controls for asset size but does not adjust for product mix differences (e.g., mortgage volume vs. consumer deposit volume).
-
-## Author
-Atharva Sathaye
+1. **Self-selection.** People who file CFPB complaints are not a random sample of customers, so the rates show relative pain, not total volume.
+2. **Review skew.** App reviews cluster at 1 and 5 stars, and in-app rating prompts push the 5-star share up.
+3. **Geography.** Truist is concentrated in the Southeast; the other five are national.
+4. **Product mix.** Normalizing by deposits adjusts for size, not for how much mortgage or card business each bank does.

@@ -9,11 +9,9 @@ How Truist's digital banking compares with Bank of America, JPMorgan Chase, Well
      2. docs/rice_matrix.png - RICE matrix and backlog table
 -->
 
-## Business problem
-
 Raw complaint counts make the biggest banks look worst. A product team needs complaints in proportion to bank size, plus a ranked list of fixes it can defend.
 
-## Key findings
+## Complaints per deposit dollar
 
 CFPB complaints received since January 1, 2020 (when Truist began operating as a merged bank), pulled December 2, 2026 and refreshed monthly:
 
@@ -40,7 +38,23 @@ The table is a snapshot. The live page reads current counts from `data.js`.
 
 See [METHODOLOGY.md](METHODOLOGY.md) for definitions and limits.
 
-## Architecture and stack
+## How it updates
+
+```mermaid
+flowchart LR
+    cfpb[("CFPB complaint API")] -->|"1st of each month"| fetch["scripts/fetch-cfpb.js --write"]
+    fdic[("FDIC deposits, Q1 2026")] -.->|entered by hand| data
+    stores[("App Store and Google Play")] -.->|entered by hand| data
+    fetch -->|patches complaint counts| data["data.js"]
+    data --> test{"npm test"}
+    test -->|pass| commit["commit to master"]
+    commit --> pages["GitHub Pages"]
+    data --> charts["charts.js + app.js"] --> pages
+```
+
+Only the complaint counts refresh on their own. Deposits and app ratings are typed into `data.js`, so they stay at the dates above until someone updates them.
+
+## How it's built
 
 Plain HTML, CSS and JavaScript with no build step and no charting library. Charts are drawn on HTML5 Canvas.
 
@@ -60,7 +74,7 @@ OPPORTUNITIES.forEach(o => {
 });
 ```
 
-## Run it locally
+## Running it
 
 ```bash
 git clone https://github.com/atharvasathaye/banking-benchmark
