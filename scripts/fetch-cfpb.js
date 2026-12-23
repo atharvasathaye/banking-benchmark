@@ -113,34 +113,42 @@ async function run() {
     return;
   }
 
-  // Patch data.js in-place. Regex targets the complaints field within each
-  // bank's object block, identified by its id string. This preserves all
-  // manually-maintained fields (deposits_billions, app store data, etc.).
-  let source = readFileSync(DATA_FILE, 'utf8');
-  let updated = 0;
-
-  for (const { id, count } of results) {
-    const pattern = new RegExp(
-      `(id:\\s*'${id}'[\\s\\S]*?complaints:\\s*)(\\d+)`,
-      'm'
-    );
-    const before = source;
-    source = source.replace(pattern, `$1${count}`);
-    if (source !== before) updated++;
-    else console.warn(`  Warning: could not patch complaints for id="${id}"`);
+  const today = new Date().toISOString().split('T')[0];
+  const { source, missing } = patchSource(readFileSync(DATA_FILE, 'utf8'), results, today);
+  if (missing.length > 0) {
+    console.error(`Could not find complaints for: ${missing.join(', ')}. Aborting write.`);
+    process.exit(1);
   }
 
-  // Update the date comment in the file header
-  const today = new Date().toISOString().split('T')[0];
-  source = source.replace(/pulled \d{4}-\d{2}-\d{2}/, `pulled ${today}`);
-  source = source.replace(/CFPB_AS_OF = '\d{4}-\d{2}-\d{2}'/, `CFPB_AS_OF = '${today}'`);
-
   writeFileSync(DATA_FILE, source, 'utf8');
-  console.log(`Patched ${updated}/${BANKS.length} complaint counts in data.js.`);
+  console.log(`Patched ${results.length}/${BANKS.length} complaint counts in data.js.`);
   console.log(`Review with: git diff data.js`);
 }
 
-run().catch(err => {
-  console.error(err.message);
-  process.exit(1);
-});
+// Patch data.js in place. The regex targets the complaints field inside each
+// bank's object block, found by its id string, so every manually maintained
+// field (deposits_billions, app store data, etc.) is left alone. Returns the
+// ids it could not find, so a renamed bank never leaves a stale count behind.
+export function patchSource(source, results, today) {
+  const missing = [];
+  for (const { id, count } of results) {
+    const pattern = new RegExp(`(id:\\s*'${id}'[\\s\\S]*?complaints:\\s*)(\\d+)`, 'm');
+    if (!pattern.test(source)) {
+      missing.push(id);
+      continue;
+    }
+    source = source.replace(pattern, `$1${count}`);
+  }
+  source = source.replace(/pulled \d{4}-\d{2}-\d{2}/, `pulled ${today}`);
+  source = source.replace(/CFPB_AS_OF = '\d{4}-\d{2}-\d{2}'/, `CFPB_AS_OF = '${today}'`);
+  return { source, missing };
+}
+
+export { BANKS };
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  run().catch(err => {
+    console.error(err.message);
+    process.exit(1);
+  });
+}

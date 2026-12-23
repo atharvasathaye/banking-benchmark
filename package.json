@@ -5,7 +5,8 @@
   "description": "Truist digital banking competitive benchmark using CFPB complaint data and app store ratings",
   "scripts": {
     "fetch": "node scripts/fetch-cfpb.js",
-    "serve": "npx serve ."
+    "serve": "npx serve .",
+    "test": "node --test"
   },
   "engines": {
     "node": ">=18.0.0"
