@@ -68,6 +68,7 @@ cd banking-benchmark
 npx serve .                         # open http://localhost:3000
 node scripts/fetch-cfpb.js          # dry run against the CFPB API
 node scripts/fetch-cfpb.js --write  # update complaint counts in data.js
+npm test                            # check data.js math and the refresh script
 ```
 
 ## Limits
